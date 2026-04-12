@@ -1,0 +1,9 @@
+content/
+node_modules/
+califlix.db
+califlix.db-shm
+califlix.db-wal
+.DS_Store
+.playwright-mcp/
+*.png
+ui-snapshot.md

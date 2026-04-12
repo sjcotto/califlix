@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Califlix</title>
+  <link href="https://vjs.zencdn.net/8.10.0/video-js.css" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎬</text></svg>">
+</head>
+<body>
+
+  <!-- LOADING SCREEN -->
+  <div class="loading-screen" id="loading-screen">
+    <div class="loading-logo">CALIFLIX</div>
+    <div class="loading-bar"><div class="loading-bar-fill"></div></div>
+  </div>
+
+  <!-- NAVBAR -->
+  <nav class="navbar" id="navbar">
+    <div class="navbar-brand" id="logo">CALIFLIX</div>
+    <div class="navbar-right">
+      <span class="movie-count" id="movie-count"></span>
+    </div>
+  </nav>
+
+  <!-- BROWSE VIEW -->
+  <div id="browse-view">
+    <div class="catalog">
+      <section class="catalog-hero">
+        <p class="catalog-kicker">Biblioteca local</p>
+        <div class="catalog-hero-row">
+          <div>
+            <h1 class="catalog-title">Peliculas y series</h1>
+            <p class="catalog-summary" id="catalog-summary"></p>
+          </div>
+          <div class="catalog-filters" id="catalog-filters">
+            <button class="catalog-filter active" data-filter="all">Todo</button>
+            <button class="catalog-filter" data-filter="movies">Peliculas</button>
+            <button class="catalog-filter" data-filter="series">Series</button>
+          </div>
+        </div>
+      </section>
+      <div class="movie-grid" id="movie-grid"></div>
+    </div>
+  </div>
+
+  <!-- MOVIE DETAIL VIEW -->
+  <div id="movie-detail" class="hidden">
+    <div class="detail-backdrop" id="detail-backdrop">
+      <img id="detail-backdrop-img" src="" alt="">
+      <div class="detail-backdrop-gradient"></div>
+    </div>
+    <button class="detail-close-btn" id="detail-close-btn">
+      <svg viewBox="0 0 24 24"><path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+    </button>
+    <div class="detail-content">
+      <div class="detail-poster">
+        <img id="detail-poster-img" src="" alt="">
+      </div>
+      <div class="detail-info">
+        <div class="detail-eyebrow" id="detail-eyebrow"></div>
+        <h1 class="detail-title" id="detail-title"></h1>
+        <div class="detail-meta" id="detail-meta"></div>
+        <div class="detail-actions">
+          <button class="detail-play-btn" id="detail-play-btn">
+            <svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+            <span>Reproducir</span>
+          </button>
+          <button class="detail-resume-btn hidden" id="detail-resume-btn">
+            <svg viewBox="0 0 24 24"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>
+            <span>Reanudar</span>
+            <span class="detail-resume-time" id="detail-resume-time"></span>
+          </button>
+          <button class="detail-restart-btn hidden" id="detail-restart-btn">
+            <svg viewBox="0 0 24 24"><path d="M12 5V1L7 6l5 5V7c3.31 0 6 2.69 6 6s-2.69 6-6 6-6-2.69-6-6H4c0 4.42 3.58 8 8 8s8-3.58 8-8-3.58-8-8-8z"/></svg>
+            <span>Reiniciar</span>
+          </button>
+        </div>
+        <p class="detail-plot" id="detail-plot"></p>
+        <div class="detail-credits" id="detail-credits"></div>
+        <section class="detail-episode-section hidden" id="detail-episode-section">
+          <div class="detail-season-section hidden" id="detail-season-section">
+            <div class="detail-season-label">Temporadas</div>
+            <div class="detail-season-filters" id="detail-season-filters"></div>
+          </div>
+          <div class="detail-section-heading">Episodios</div>
+          <div class="detail-episode-list" id="detail-episode-list"></div>
+        </section>
+      </div>
+    </div>
+    <div class="detail-loading" id="detail-loading">
+      <div class="player-loading visible"></div>
+    </div>
+  </div>
+
+  <!-- PLAYER VIEW -->
+  <div id="player-view" class="hidden">
+    <div class="netflix-player" id="netflix-player">
+      <!-- Loading Spinner -->
+      <div class="player-loading" id="player-loading"></div>
+      
+      <!-- Video Element -->
+      <video id="video-player" preload="auto"></video>
+      
+      <!-- Gradient Overlays -->
+      <div class="player-gradient-top"></div>
+      <div class="player-gradient-bottom"></div>
+
+      <div class="next-episode-overlay hidden" id="next-episode-overlay">
+        <div class="next-episode-panel">
+          <div class="next-episode-kicker">Siguiente episodio</div>
+          <div class="next-episode-title" id="next-episode-title"></div>
+          <div class="next-episode-meta" id="next-episode-meta"></div>
+          <div class="next-episode-countdown" id="next-episode-countdown"></div>
+          <div class="next-episode-actions">
+            <button class="next-episode-btn next-episode-btn-primary" id="next-episode-play-btn">Ver ahora</button>
+            <button class="next-episode-btn next-episode-btn-secondary" id="next-episode-cancel-btn">Cerrar</button>
+          </div>
+        </div>
+      </div>
+      
+      <!-- Center Play/Pause Button -->
+      <button class="player-center-btn" id="center-play-btn">
+        <svg viewBox="0 0 24 24" id="center-play-icon"><path d="M8 5v14l11-7z"/></svg>
+        <svg viewBox="0 0 24 24" id="center-pause-icon" style="display:none"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>
+      </button>
+
+      <!-- Skip Indicators (Netflix-style side animations) -->
+      <div class="skip-indicator skip-indicator-back" id="skip-indicator-back">
+        <div class="skip-indicator-circle">
+          <svg viewBox="0 0 24 24"><path d="M11 18V6l-8.5 6 8.5 6zm.5-6l8.5 6V6l-8.5 6z"/></svg>
+        </div>
+        <span class="skip-indicator-label">10</span>
+      </div>
+      <div class="skip-indicator skip-indicator-forward" id="skip-indicator-forward">
+        <div class="skip-indicator-circle">
+          <svg viewBox="0 0 24 24"><path d="M4 18l8.5-6L4 6v12zm9-12v12l8.5-6L13 6z"/></svg>
+        </div>
+        <span class="skip-indicator-label">10</span>
+      </div>
+
+      <!-- Player Indicator (volume, etc.) -->
+      <div class="player-indicator" id="player-indicator">
+        <div class="volume-indicator" id="volume-indicator" style="display:none">
+          <span class="indicator-icon" id="indicator-icon">🔊</span>
+          <span class="indicator-text" id="indicator-text">100%</span>
+        </div>
+        <span id="skip-indicator-text" style="display:none"></span>
+      </div>
+      
+      <!-- Top Controls -->
+      <div class="player-top-controls">
+        <button class="player-back-btn" id="player-back-btn">
+          <svg viewBox="0 0 24 24"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg>
+          <span>Volver</span>
+        </button>
+        <span class="player-title" id="player-title"></span>
+      </div>
+      
+      <!-- Bottom Controls -->
+      <div class="player-bottom-controls">
+        <!-- Progress Bar -->
+        <div class="player-progress-container" id="progress-container">
+          <div class="player-time-tooltip" id="time-tooltip">0:00</div>
+          <div class="player-progress-track" id="progress-track">
+            <div class="player-progress-buffer" id="progress-buffer"></div>
+            <div class="player-progress-played" id="progress-played"></div>
+            <div class="player-progress-scrubber" id="progress-scrubber"></div>
+          </div>
+        </div>
+        
+        <!-- Control Buttons -->
+        <div class="player-controls-row">
+          <div class="player-controls-left">
+            <!-- Play/Pause -->
+            <button class="player-btn" id="play-pause-btn" title="Reproducir/Pausar (Espacio)">
+              <svg viewBox="0 0 24 24" id="play-icon"><path d="M8 5v14l11-7z"/></svg>
+              <svg viewBox="0 0 24 24" id="pause-icon" style="display:none"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>
+            </button>
+            
+            <!-- Skip Backward 10s -->
+            <button class="player-btn player-btn-skip player-btn-skip-back" id="skip-back-btn" title="Retroceder 10s (←)">
+              <svg viewBox="0 0 24 24"><path d="M11 18V6l-8.5 6 8.5 6zm.5-6l8.5 6V6l-8.5 6z"/></svg>
+              <span class="skip-label">10</span>
+            </button>
+            
+            <!-- Skip Forward 10s -->
+            <button class="player-btn player-btn-skip player-btn-skip-forward" id="skip-forward-btn" title="Avanzar 10s (→)">
+              <svg viewBox="0 0 24 24"><path d="M4 18l8.5-6L4 6v12zm9-12v12l8.5-6L13 6z"/></svg>
+              <span class="skip-label">10</span>
+            </button>
+            
+            <!-- Volume -->
+            <div class="player-volume-container">
+              <button class="player-btn" id="mute-btn" title="Silencio (M)">
+                <svg viewBox="0 0 24 24" id="volume-high-icon"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/></svg>
+                <svg viewBox="0 0 24 24" id="volume-low-icon" style="display:none"><path d="M18.5 12c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM5 9v6h4l5 5V4L9 9H5z"/></svg>
+                <svg viewBox="0 0 24 24" id="volume-mute-icon" style="display:none"><path d="M16.5 12c0-1.77-1.02-3.29-2.5-4.03v2.21l2.45 2.45c.03-.2.05-.41.05-.63zm2.5 0c0 .94-.2 1.82-.54 2.64l1.51 1.51C20.63 14.91 21 13.5 21 12c0-4.28-2.99-7.86-7-8.77v2.06c2.89.86 5 3.54 5 6.71zM4.27 3L3 4.27 7.73 9H3v6h4l5 5v-6.73l4.25 4.25c-.67.52-1.42.93-2.25 1.18v2.06c1.38-.31 2.63-.95 3.69-1.81L19.73 21 21 19.73 4.27 3zM12 4L9.91 6.09 12 8.18V4z"/></svg>
+              </button>
+              <div class="player-volume-slider" id="volume-slider">
+                <div class="player-volume-level" id="volume-level" style="width: 100%"></div>
+              </div>
+            </div>
+            
+            <!-- Time Display -->
+            <span class="player-time-display">
+              <span id="current-time">0:00</span>
+              <span class="time-separator">/</span>
+              <span class="time-duration" id="duration">0:00</span>
+            </span>
+          </div>
+          
+          <div class="player-controls-right">
+            <!-- Subtitles -->
+            <button class="player-btn player-btn-subtitle" id="subtitle-btn" title="Subtítulos">CC</button>
+            
+            <!-- Subtitle Settings -->
+            <button class="player-btn player-btn-settings" id="subtitle-settings-btn" title="Ajustes de subtítulos">
+              <svg viewBox="0 0 24 24"><path d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58a.49.49 0 0 0 .12-.61l-1.92-3.32a.49.49 0 0 0-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54a.484.484 0 0 0-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96a.49.49 0 0 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.07.62-.07.94s.02.64.07.94l-2.03 1.58a.49.49 0 0 0-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6A3.6 3.6 0 1 1 12 8.4a3.6 3.6 0 0 1 0 7.2z"/></svg>
+            </button>
+            
+            <!-- Fullscreen -->
+            <button class="player-btn player-btn-fullscreen" id="fullscreen-btn" title="Pantalla completa (F)">
+              <svg viewBox="0 0 24 24" id="fullscreen-icon"><path d="M7 14H5v5h5v-2H7v-3zm-2-4h2V7h3V5H5v5zm12 7h-3v2h5v-5h-2v3zM14 5v2h3v3h2V5h-5z"/></svg>
+              <svg viewBox="0 0 24 24" id="exit-fullscreen-icon" style="display:none"><path d="M5 16h3v3h2v-5H5v2zm3-8H5v2h5V5H8v3zm6 11h2v-3h3v-2h-5v5zm2-11V5h-2v5h5V8h-3z"/></svg>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Subtitle Settings Panel -->
+      <div class="sub-settings-panel" id="sub-settings-panel">
+        <div class="sub-settings-header">
+          <span>Opciones de subtítulos</span>
+          <button class="sub-settings-close" id="sub-settings-close">
+            <svg viewBox="0 0 24 24"><path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+          </button>
+        </div>
+        <div class="sub-settings-body">
+          <div class="sub-settings-preview" id="sub-settings-preview">
+            Los subtítulos se verán así
+          </div>
+          <div class="sub-settings-group">
+            <label>Tamaño</label>
+            <div class="sub-settings-options" data-setting="fontSize">
+              <button data-value="18">Pequeño</button>
+              <button data-value="24" class="active">Mediano</button>
+              <button data-value="32">Grande</button>
+              <button data-value="44">Muy grande</button>
+            </div>
+          </div>
+          <div class="sub-settings-group">
+            <label>Color de texto</label>
+            <div class="sub-settings-options" data-setting="fontColor">
+              <button data-value="#ffffff" class="active" style="--swatch:#ffffff"></button>
+              <button data-value="#ffff00" style="--swatch:#ffff00"></button>
+              <button data-value="#00ff00" style="--swatch:#00ff00"></button>
+              <button data-value="#00ccff" style="--swatch:#00ccff"></button>
+              <button data-value="#ff6600" style="--swatch:#ff6600"></button>
+              <button data-value="#ff00ff" style="--swatch:#ff00ff"></button>
+            </div>
+          </div>
+          <div class="sub-settings-group">
+            <label>Color de fondo</label>
+            <div class="sub-settings-options" data-setting="bgColor">
+              <button data-value="transparent" class="active" style="--swatch:transparent; border:1px dashed #555"></button>
+              <button data-value="#000000" style="--swatch:#000000"></button>
+              <button data-value="#1a1a2e" style="--swatch:#1a1a2e"></button>
+              <button data-value="#0d1b2a" style="--swatch:#0d1b2a"></button>
+              <button data-value="#2d1b00" style="--swatch:#2d1b00"></button>
+              <button data-value="#1b2d1b" style="--swatch:#1b2d1b"></button>
+            </div>
+          </div>
+          <div class="sub-settings-group">
+            <label>Opacidad del fondo</label>
+            <div class="sub-settings-slider-row">
+              <input type="range" id="sub-bg-opacity" min="0" max="100" value="75" class="sub-settings-range">
+              <span class="sub-settings-range-value" id="sub-bg-opacity-value">75%</span>
+            </div>
+          </div>
+          <div class="sub-settings-group">
+            <label>Contorno</label>
+            <div class="sub-settings-options" data-setting="outlineWidth">
+              <button data-value="0">Ninguno</button>
+              <button data-value="1">Fino</button>
+              <button data-value="2" class="active">Medio</button>
+              <button data-value="3">Grueso</button>
+            </div>
+          </div>
+          <div class="sub-settings-group">
+            <label>Posición</label>
+            <div class="sub-settings-options" data-setting="position">
+              <button data-value="top">Arriba</button>
+              <button data-value="middle">Centro</button>
+              <button data-value="bottom" class="active">Abajo</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
